@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Míster F8 · Gestión de Equipo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            pitch: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      background-color: #0f172a;
+    }
+    /* Ocultar barras de desplazamiento manteniendo scroll fluido */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      70% { transform: scale(1.1); opacity: 0.2; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+    .live-dot::before {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 9999px;
+      background-color: #10b981;
+      animation: pulse-ring 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-emerald-500 selection:text-white">
+
+  <!-- Contenedor principal centrado tipo App Móvil -->
+  <div id="app" class="mx-auto min-h-screen max-w-[480px] bg-slate-50 shadow-2xl flex flex-col relative pb-24">
+
+    <!-- Cabecera Superior -->
+    <header class="sticky top-0 z-30 bg-slate-900 text-white px-4 py-3.5 shadow-md flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center shadow-inner text-slate-950 font-extrabold text-lg">
+          ⚽
+        </div>
+        <div>
+          <h1 id="header-team-name" class="font-bold text-base leading-tight tracking-tight">Benjamín F8</h1>
+          <p id="header-subtitle" class="text-[11px] text-emerald-400 font-medium">Temporada 2026 · A pie de campo</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button onclick="openBackupModal()" title="Copia de seguridad y ajustes"
+          class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 transition text-slate-200 flex items-center gap-1.5 text-xs font-semibold">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span>Datos</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Notificación Toast flotante -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+      <div id="toast-msg" class="bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg border border-slate-700 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>Guardado</span>
+      </div>
+    </div>
+
+    <!-- Contenido Dinámico de cada Pestaña -->
+    <main id="main-content" class="flex-1 px-4 pt-4 space-y-4">
+      <!-- Renderizado vía JavaScript -->
+    </main>
+
+    <!-- Barra de Navegación Inferior Fija -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+      <div class="grid grid-cols-4 gap-1">
+        <button onclick="switchTab('plantilla')" id="nav-plantilla" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl transition active:scale-95">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="text-[11px] font-semibold">Plantilla</span>
+        </button>
+
+        <button onclick="switchTab('entrenos')" id="nav-entrenos" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl transition active:scale-95">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          <span class="text-[11px] font-semibold">Entrenos</span>
+        </button>
+
+        <button onclick="switchTab('partidos')" id="nav-partidos" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl transition active:scale-95">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="text-[11px] font-semibold">Partidos</span>
+        </button>
+
+        <button onclick="switchTab('resumen')" id="nav-resumen" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl transition active:scale-95">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span class="text-[11px] font-semibold">Resumen</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Contenedor Genérico de Modales (sin usar alert/confirm) -->
+    <div id="modal-backdrop" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden items-end sm:items-center justify-center p-0 sm:p-4">
+      <div id="modal-box" class="bg-white w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <!-- Contenido dinámico del modal -->
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /**
+     * ESTADO GLOBAL Y ALMACENAMIENTO LOCAL
+     */
+    const STORAGE_KEY = 'mister_f8_data_v1';
+
+    // Datos iniciales de ejemplo para probar al instante
+    function getSampleData() {
+      const today = new Date().toISOString().split('T')[0];
+      const threeDaysAgo = new Date(Date.now() - 3 * 86400000).toISOString().split('T')[0];
+      const sixDaysAgo = new Date(Date.now() - 6 * 86400000).toISOString().split('T')[0];
+
+      const players = [
+        { id: 'p1', name: 'Lucía', number: 1, position: 'Portera' },
+        { id: 'p2', name: 'Sofía', number: 2, position: 'Defensa' },
+        { id: 'p3', name: 'Martina', number: 3, position: 'Defensa' },
+        { id: 'p4', name: 'Paula', number: 4, position: 'Defensa' },
+        { id: 'p5', name: 'Valeria', number: 5, position: 'Medio' },
+        { id: 'p6', name: 'Alba', number: 6, position: 'Medio' },
+        { id: 'p7', name: 'Carla', number: 7, position: 'Medio' },
+        { id: 'p8', name: 'Daniela', number: 8, position: 'Delantera' },
+        { id: 'p9', name: 'Chloe', number: 9, position: 'Delantera' },
+        { id: 'p10', name: 'Emma', number: 10, position: 'Delantera' }
+      ];
+
+      const trainings = [
+        {
+          id: 't1',
+          date: sixDaysAgo,
+          focus: 'Control orientado y pase corto',
+          records: {
+            p1: { status: 'asiste', attitude: 5, note: 'Muy segura en blocajes' },
+            p2: { status: 'asiste', attitude: 4, note: '' },
+            p3: { status: 'asiste', attitude: 5, note: 'Gran intensidad' },
+            p4: { status: 'justificada', attitude: 3, note: 'Dentista' },
+            p5: { status: 'asiste', attitude: 5, note: '' },
+            p6: { status: 'asiste', attitude: 4, note: '' },
+            p7: { status: 'asiste', attitude: 4, note: '' },
+            p8: { status: 'asiste', attitude: 5, note: 'Muy participativa' },
+            p9: { status: 'falta', attitude: 3, note: '' },
+            p10: { status: 'asiste', attitude: 4, note: '' }
+          }
+        },
+        {
+          id: 't2',
+          date: today,
+          focus: 'Finalización y transición rápida',
+          records: {
+            p1: { status: 'asiste', attitude: 5, note: '' },
+            p2: { status: 'asiste', attitude: 5, note: '' },
+            p3: { status: 'asiste', attitude: 4, note: '' },
+            p4: { status: 'asiste', attitude: 5, note: 'Buena actitud tras volver' },
+            p5: { status: 'asiste', attitude: 4, note: '' },
+            p6: { status: 'asiste', attitude: 5, note: '' },
+            p7: { status: 'justificada', attitude: 3, note: 'Excursión escolar' },
+            p8: { status: 'asiste', attitude: 5, note: '' },
+            p9: { status: 'asiste', attitude: 4, note: '' },
+            p10: { status: 'asiste', attitude: 5, note: 'Muy acertada de cara a gol' }
+          }
+        }
+      ];
+
+      const matches = [
+        {
+          id: 'm1',
+          rival: 'CD Sporting Femenino',
+          date: threeDaysAgo,
+          venue: 'Local',
+          format: '2 partes de 25 min',
+          ourScore: 4,
+          rivalScore: 2,
+          notes: 'Muy buena salida de balón desde atrás en la primera parte. En la segunda nos costó cerrar las bandas cuando presionaron arriba. Gran actitud de todo el equipo.',
+          calledUp: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10'],
+          stats: {
+            p1: { seconds: 3000, goals: 0, assists: 0, onPitch: false },
+            p2: { seconds: 2100, goals: 0, assists: 1, onPitch: false },
+            p3: { seconds: 2400, goals: 1, assists: 0, onPitch: false },
+            p4: { seconds: 1800, goals: 0, assists: 0, onPitch: false },
+            p5: { seconds: 2400, goals: 1, assists: 2, onPitch: false },
+            p6: { seconds: 2100, goals: 0, assists: 1, onPitch: false },
+            p7: { seconds: 1800, goals: 0, assists: 0, onPitch: false },
+            p8: { seconds: 2400, goals: 1, assists: 0, onPitch: false },
+            p9: { seconds: 1800, goals: 0, assists: 0, onPitch: false },
+            p10: { seconds: 2100, goals: 1, assists: 0, onPitch: false }
+          }
+        }
+      ];
+
+      return {
+        teamName: 'Benjamín F8',
+        players,
+        trainings,
+        matches
+      };
+    }
+
+    let state = {
+      teamName: 'Benjamín F8',
+      players: [],
+      trainings: [],
+      matches: []
+    };
+
+    // Estado de navegación y vista activa
+    let ui = {
+      activeTab: 'plantilla',
+      selectedTrainingId: null,
+      selectedMatchId: null,
+      matchSubTab: 'campo', // 'convocatoria' | 'campo' | 'apuntes'
+      timerRunning: false,
+      timerSeconds: 0,
+      timerInterval: null,
+      sortBy: 'minutes' // 'minutes' | 'attendance' | 'goals' | 'attitude'
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          state = JSON.parse(saved);
+        } else {
+          state = getSampleData();
+          saveState(false);
+        }
+      } catch (e) {
+        console.error('Error cargando datos:', e);
+        state = getSampleData();
+      }
+
+      if (state.trainings.length > 0 && !ui.selectedTrainingId) {
+        ui.selectedTrainingId = state.trainings[state.trainings.length - 1].id;
+      }
+      if (state.matches.length > 0 && !ui.selectedMatchId) {
+        ui.selectedMatchId = state.matches[state.matches.length - 1].id;
+      }
+    }
+
+    function saveState(showFeedback = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        document.getElementById('header-team-name').textContent = state.teamName || 'Benjamín F8';
+        if (showFeedback) showToast('Cambios guardados');
+      } catch (e) {
+        showToast('Error al guardar en dispositivo');
+      }
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      const msg = document.getElementById('toast-msg');
+      msg.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${escapeHtml(text)}</span>`;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimeout);
+      window._toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 1800);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatDateES(dateStr) {
+      if (!dateStr) return '';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function formatClock(totalSeconds) {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    /**
+     * CÁLCULO DE ESTADÍSTICAS AGREGADAS POR JUGADORA
+     */
+    function getPlayerAggregatedStats(playerId) {
+      let totalTrainings = state.trainings.length;
+      let attended = 0;
+      let attitudeSum = 0;
+      let attitudeCount = 0;
+
+      state.trainings.forEach(t => {
+        const rec = t.records?.[playerId];
+        if (rec) {
+          if (rec.status === 'asiste') {
+            attended++;
+            if (rec.attitude) {
+              attitudeSum += Number(rec.attitude);
+              attitudeCount++;
+            }
+          } else if (rec.attitude && rec.status !== 'falta') {
+            attitudeSum += Number(rec.attitude);
+            attitudeCount++;
+          }
+        }
+      });
+
+      const attendancePct = totalTrainings > 0 ? Math.round((attended / totalTrainings) * 100) : 0;
+      const avgAttitude = attitudeCount > 0 ? (attitudeSum / attitudeCount).toFixed(1) : '-';
+
+      let totalSeconds = 0;
+      let goals = 0;
+      let assists = 0;
+      let matchesPlayed = 0;
+
+      state.matches.forEach(m => {
+        if (m.calledUp?.includes(playerId)) {
+          matchesPlayed++;
+        }
+        const st = m.stats?.[playerId];
+        if (st) {
+          totalSeconds += Number(st.seconds || 0);
+          goals += Number(st.goals || 0);
+          assists += Number(st.assists || 0);
+        }
+      });
+
+      return {
+        attendancePct,
+        attended,
+        totalTrainings,
+        avgAttitude,
+        minutes: Math.round(totalSeconds / 60),
+        totalSeconds,
+        goals,
+        assists,
+        matchesPlayed
+      };
+    }
+
+    /**
+     * NAVEGACIÓN ENTRE PESTAÑAS
+     */
+    function switchTab(tabName) {
+      ui.activeTab = tabName;
+      updateNavUI();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavUI() {
+      const tabs = ['plantilla', 'entrenos', 'partidos', 'resumen'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`nav-${t}`);
+        if (t === ui.activeTab) {
+          btn.classList.add('bg-emerald-50', 'text-emerald-700');
+          btn.classList.remove('text-slate-500');
+        } else {
+          btn.classList.remove('bg-emerald-50', 'text-emerald-700');
+          btn.classList.add('text-slate-500');
+        }
+      });
+    }
+
+    function render() {
+      const container = document.getElementById('main-content');
+      if (ui.activeTab === 'plantilla') renderPlantilla(container);
+      else if (ui.activeTab === 'entrenos') renderEntrenos(container);
+      else if (ui.activeTab === 'partidos') renderPartidos(container);
+      else if (ui.activeTab === 'resumen') renderResumen(container);
+    }
+
+    /**
+     * ==========================================
+     * 1. PESTAÑA PLANTILLA (ROSTER)
+     * ==========================================
+     */
+    function renderPlantilla(container) {
+      const sortedPlayers = [...state.players].sort((a, b) => Number(a.number) - Number(b.number));
+
+      const posBadgeColor = {
+        'Portera': 'bg-amber-100 text-amber-800 border-amber-200',
+        'Defensa': 'bg-sky-100 text-sky-800 border-sky-200',
+        'Medio': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        'Delantera': 'bg-rose-100 text-rose-800 border-rose-200'
+      };
+
+      let html = `
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Plantilla (${sortedPlayers.length})</h2>
+            <p class="text-xs text-slate-500">Pulsa una jugadora para editar sus datos</p>
+          </div>
+          <button onclick="openPlayerModal()"
+            class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 transition">
+            <span class="text-base leading-none">+</span> Jugadora
+          </button>
+        </div>
+      `;
+
+      if (sortedPlayers.length === 0) {
+        html += `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200 shadow-xs space-y-3">
+            <div class="text-4xl">👟</div>
+            <h3 class="font-bold text-slate-800">Sin jugadoras todavía</h3>
+            <p class="text-xs text-slate-500">Añade a tu equipo manualmente o carga la plantilla de ejemplo para probar la app.</p>
+            <div class="pt-2 flex justify-center gap-2">
+              <button onclick="openPlayerModal()" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl">Añadir jugadora</button>
+              <button onclick="restoreSampleData()" class="bg-slate-100 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl">Cargar ejemplo</button>
+            </div>
+          </div>
+        `;
+      } else {
+        html += `<div class="space-y-2.5">`;
+        sortedPlayers.forEach(player => {
+          const stats = getPlayerAggregatedStats(player.id);
+          const badge = posBadgeColor[player.position] || 'bg-slate-100 text-slate-700 border-slate-200';
+
+          html += `
+            <div onclick="openPlayerModal('${player.id}')"
+              class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs hover:border-emerald-300 active:scale-[0.99] transition cursor-pointer">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-11 h-11 rounded-2xl bg-slate-900 text-white font-extrabold text-base flex items-center justify-center shrink-0 shadow-xs">
+                    ${escapeHtml(player.number)}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <h3 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(player.name)}</h3>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badge}">${escapeHtml(player.position)}</span>
+                    </div>
+                    <div class="flex items-center gap-3 mt-1.5 text-[11px] text-slate-500 font-medium">
+                      <span title="Asistencia entrenos">📋 <strong class="text-slate-700">${stats.attendancePct}%</strong></span>
+                      <span title="Minutos totales">⏱️ <strong class="text-slate-700">${stats.minutes}'</strong></span>
+                      <span title="Goles y Asistencias">⚽ <strong class="text-slate-700">${stats.goals}</strong> / 👟 <strong class="text-slate-700">${stats.assists}</strong></span>
+                      <span title="Actitud media">⭐ <strong class="text-amber-600">${stats.avgAttitude}</strong></span>
+                    </div>
+                  </div>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function openPlayerModal(playerId = null) {
+      const player = playerId ? state.players.find(p => p.id === playerId) : null;
+      const nextNumber = state.players.length > 0
+        ? Math.max(...state.players.map(p => Number(p.number) || 0)) + 1
+        : 1;
+
+      const modalHtml = `
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-extrabold text-slate-900">${player ? 'Editar Jugadora' : 'Nueva Jugadora'}</h3>
+          <button onclick="closeModal()" class="p-2 rounded-full bg-slate-100 text-slate-500 hover:text-slate-800">✕</button>
+        </div>
+        <form onsubmit="savePlayerForm(event, '${playerId || ''}')" class="space-y-4">
+          <div class="grid grid-cols-3 gap-3">
+            <div class="col-span-1">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Dorsal</label>
+              <input type="number" id="p-number" required min="1" max="99" value="${player ? player.number : nextNumber}"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-center focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div class="col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nombre</label>
+              <input type="text" id="p-name" required placeholder="Ej. Lucía" value="${player ? escapeHtml(player.name) : ''}"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">Posición principal</label>
+            <div class="grid grid-cols-2 gap-2">
+              ${['Portera', 'Defensa', 'Medio', 'Delantera'].map(pos => {
+                const checked = (player ? player.position === pos : pos === 'Medio') ? 'checked' : '';
+                return `
+                  <label class="cursor-pointer">
+                    <input type="radio" name="p-position" value="${pos}" ${checked} class="peer sr-only" />
+                    <div class="text-center py-2.5 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 transition">
+                      ${pos}
+                    </div>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="pt-2 flex items-center gap-2">
+            ${player ? `
+              <button type="button" onclick="deletePlayer('${player.id}')"
+                class="px-4 py-3 rounded-xl bg-rose-50 text-rose-600 font-bold text-xs hover:bg-rose-100 transition">
+                Eliminar
+              </button>
+            ` : ''}
+            <button type="submit"
+              class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">
+              ${player ? 'Guardar cambios' : 'Añadir a plantilla'}
+            </button>
+          </div>
+        </form>
+      `;
+      openModal(modalHtml);
+    }
+
+    function savePlayerForm(e, playerId) {
+      e.preventDefault();
+      const name = document.getElementById('p-name').value.trim();
+      const number = Number(document.getElementById('p-number').value);
+      const position = document.querySelector('input[name="p-position"]:checked').value;
+
+      if (!name) return;
+
+      if (playerId) {
+        const idx = state.players.findIndex(p => p.id === playerId);
+        if (idx !== -1) {
+          state.players[idx] = { ...state.players[idx], name, number, position };
+        }
+      } else {
+        state.players.push({
+          id: 'p_' + Date.now(),
+          name,
+          number,
+          position
+        });
+      }
+
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function deletePlayer(playerId) {
+      state.players = state.players.filter(p => p.id !== playerId);
+      saveState();
+      closeModal();
+      render();
+      showToast('Jugadora eliminada');
+    }
+
+    /**
+     * ==========================================
+     * 2. PESTAÑA ENTRENOS (ASISTENCIA Y ACTITUD)
+     * ==========================================
+     */
+    function renderEntrenos(container) {
+      const sortedTrainings = [...state.trainings].sort((a, b) => b.date.localeCompare(a.date));
+      if (!ui.selectedTrainingId && sortedTrainings.length > 0) {
+        ui.selectedTrainingId = sortedTrainings[0].id;
+      }
+
+      const currentTraining = state.trainings.find(t => t.id === ui.selectedTrainingId);
+
+      let html = `
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Entrenamientos</h2>
+            <p class="text-xs text-slate-500">Asistencia rápida y valoración de actitud</p>
+          </div>
+          <button onclick="openNewTrainingModal()"
+            class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 transition">
+            <span class="text-base leading-none">+</span> Sesión
+          </button>
+        </div>
+      `;
+
+      if (sortedTrainings.length === 0) {
+        html += `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200 shadow-xs space-y-3">
+            <div class="text-4xl">📋</div>
+            <h3 class="font-bold text-slate-800">No hay entrenamientos</h3>
+            <p class="text-xs text-slate-500">Crea la sesión de hoy para pasar lista en segundos.</p>
+            <button onclick="openNewTrainingModal()" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl">Crear entrenamiento</button>
+          </div>
+        `;
+        container.innerHTML = html;
+        return;
+      }
+
+      // Selector horizontal de sesiones
+      html += `<div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">`;
+      sortedTrainings.forEach(t => {
+        const active = t.id === currentTraining?.id;
+        html += `
+          <button onclick="selectTraining('${t.id}')"
+            class="shrink-0 px-3.5 py-2 rounded-xl border text-left transition ${active ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white text-slate-700 border-slate-200'}">
+            <div class="text-xs font-bold">${formatDateES(t.date)}</div>
+            <div class="text-[10px] ${active ? 'text-emerald-400' : 'text-slate-400'} truncate max-w-[130px]">${escapeHtml(t.focus || 'Sesión general')}</div>
+          </button>
+        `;
+      });
+      html += `</div>`;
+
+      if (currentTraining) {
+        const sortedPlayers = [...state.players].sort((a, b) => Number(a.number) - Number(b.number));
+        let countAsiste = 0, countJust = 0, countFalta = 0;
+
+        sortedPlayers.forEach(p => {
+          const st = currentTraining.records?.[p.id]?.status || 'asiste';
+          if (st === 'asiste') countAsiste++;
+          else if (st === 'justificada') countJust++;
+          else if (st === 'falta') countFalta++;
+        });
+
+        html += `
+          <!-- Cabecera de sesión seleccionada -->
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">${formatDateES(currentTraining.date)}</span>
+                <h3 class="font-bold text-slate-900 text-sm mt-1">${escapeHtml(currentTraining.focus || 'Entrenamiento sin título')}</h3>
+              </div>
+              <button onclick="deleteTraining('${currentTraining.id}')" title="Borrar sesión" class="text-xs text-slate-400 hover:text-rose-600 p-1.5">
+                🗑️
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-2 text-center">
+                <div class="text-sm font-extrabold text-emerald-700">${countAsiste}</div>
+                <div class="text-[10px] font-semibold text-emerald-600">Asisten</div>
+              </div>
+              <div class="bg-amber-50 border border-amber-100 rounded-xl p-2 text-center">
+                <div class="text-sm font-extrabold text-amber-700">${countJust}</div>
+                <div class="text-[10px] font-semibold text-amber-600">Justificadas</div>
+              </div>
+              <div class="bg-rose-50 border border-rose-100 rounded-xl p-2 text-center">
+                <div class="text-sm font-extrabold text-rose-700">${countFalta}</div>
+                <div class="text-[10px] font-semibold text-rose-600">Faltas</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lista rápida de jugadoras para pasar lista -->
+          <div class="space-y-2.5">
+        `;
+
+        sortedPlayers.forEach(p => {
+          const rec = currentTraining.records?.[p.id] || { status: 'asiste', attitude: 4, note: '' };
+          const status = rec.status || 'asiste';
+          const attitude = Number(rec.attitude || 4);
+
+          html += `
+            <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-8 h-8 rounded-xl bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0">${escapeHtml(p.number)}</span>
+                  <span class="font-bold text-sm text-slate-900 truncate">${escapeHtml(p.name)}</span>
+                </div>
+
+                <!-- Botones táctiles de asistencia -->
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="setAttendance('${currentTraining.id}', '${p.id}', 'asiste')"
+                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition ${status === 'asiste' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 text-slate-500'}">
+                    Asiste
+                  </button>
+                  <button onclick="setAttendance('${currentTraining.id}', '${p.id}', 'justificada')"
+                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition ${status === 'justificada' ? 'bg-amber-500 text-white shadow-xs' : 'bg-slate-100 text-slate-500'}">
+                    Justif.
+                  </button>
+                  <button onclick="setAttendance('${currentTraining.id}', '${p.id}', 'falta')"
+                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition ${status === 'falta' ? 'bg-rose-600 text-white shadow-xs' : 'bg-slate-100 text-slate-500'}">
+                    Falta
+                  </button>
+                </div>
+              </div>
+
+              <!-- Actitud (1 a 5 estrellas) y Nota individual -->
+              <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+                <div class="flex items-center gap-0.5" title="Actitud en la sesión">
+                  <span class="text-[10px] font-semibold text-slate-400 mr-1">Actitud:</span>
+                  ${[1, 2, 3, 4, 5].map(star => `
+                    <button onclick="setAttitude('${currentTraining.id}', '${p.id}', ${star})"
+                      class="w-7 h-7 rounded-lg flex items-center justify-center text-sm transition active:scale-90 ${star <= attitude ? 'text-amber-400 bg-amber-50' : 'text-slate-300'}">
+                      ★
+                    </button>
+                  `).join('')}
+                </div>
+
+                <input type="text" placeholder="Nota rápida..." value="${escapeHtml(rec.note || '')}"
+                  onchange="setTrainingNote('${currentTraining.id}', '${p.id}', this.value)"
+                  class="flex-1 min-w-0 text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:border-emerald-500" />
+              </div>
+            </div>
+          `;
+        });
+
+        html += `</div>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function selectTraining(id) {
+      ui.selectedTrainingId = id;
+      render();
+    }
+
+    function setAttendance(trainingId, playerId, status) {
+      const t = state.trainings.find(x => x.id === trainingId);
+      if (!t) return;
+      if (!t.records) t.records = {};
+      if (!t.records[playerId]) t.records[playerId] = { status: 'asiste', attitude: 4, note: '' };
+      t.records[playerId].status = status;
+      saveState(false);
+      render();
+    }
+
+    function setAttitude(trainingId, playerId, stars) {
+      const t = state.trainings.find(x => x.id === trainingId);
+      if (!t) return;
+      if (!t.records) t.records = {};
+      if (!t.records[playerId]) t.records[playerId] = { status: 'asiste', attitude: 4, note: '' };
+      t.records[playerId].attitude = stars;
+      saveState(false);
+      render();
+    }
+
+    function setTrainingNote(trainingId, playerId, note) {
+      const t = state.trainings.find(x => x.id === trainingId);
+      if (!t) return;
+      if (!t.records) t.records = {};
+      if (!t.records[playerId]) t.records[playerId] = { status: 'asiste', attitude: 4, note: '' };
+      t.records[playerId].note = note;
+      saveState(true);
+    }
+
+    function openNewTrainingModal() {
+      const today = new Date().toISOString().split('T')[0];
+      const modalHtml = `
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-extrabold text-slate-900">Nuevo Entrenamiento</h3>
+          <button onclick="closeModal()" class="p-2 rounded-full bg-slate-100 text-slate-500">✕</button>
+        </div>
+        <form onsubmit="createTrainingForm(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Fecha</label>
+            <input type="date" id="t-date" required value="${today}"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Objetivo / Contenido de la sesión</label>
+            <input type="text" id="t-focus" placeholder="Ej. Control, pase y finalización"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm shadow-sm">
+            Crear y pasar lista
+          </button>
+        </form>
+      `;
+      openModal(modalHtml);
+    }
+
+    function createTrainingForm(e) {
+      e.preventDefault();
+      const date = document.getElementById('t-date').value;
+      const focus = document.getElementById('t-focus').value.trim();
+
+      const records = {};
+      state.players.forEach(p => {
+        records[p.id] = { status: 'asiste', attitude: 4, note: '' };
+      });
+
+      const newId = 't_' + Date.now();
+      state.trainings.push({ id: newId, date, focus, records });
+      ui.selectedTrainingId = newId;
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function deleteTraining(id) {
+      state.trainings = state.trainings.filter(t => t.id !== id);
+      ui.selectedTrainingId = state.trainings.length > 0 ? state.trainings[state.trainings.length - 1].id : null;
+      saveState();
+      render();
+      showToast('Sesión eliminada');
+    }
+
+    /**
+     * ==========================================
+     * 3. PESTAÑA PARTIDOS (CONVOCATORIA, CRONO, STATS, APUNTES)
+     * ==========================================
+     */
+    function renderPartidos(container) {
+      const sortedMatches = [...state.matches].sort((a, b) => b.date.localeCompare(a.date));
+      if (!ui.selectedMatchId && sortedMatches.length > 0) {
+        ui.selectedMatchId = sortedMatches[0].id;
+      }
+
+      const match = state.matches.find(m => m.id === ui.selectedMatchId);
+
+      let html = `
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Partidos</h2>
+            <p class="text-xs text-slate-500">Convocatoria, minutos en vivo y apuntes</p>
+          </div>
+          <button onclick="openNewMatchModal()"
+            class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 transition">
+            <span class="text-base leading-none">+</span> Partido
+          </button>
+        </div>
+      `;
+
+      if (sortedMatches.length === 0) {
+        html += `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200 shadow-xs space-y-3">
+            <div class="text-4xl">🏆</div>
+            <h3 class="font-bold text-slate-800">Sin partidos registrados</h3>
+            <p class="text-xs text-slate-500">Crea el próximo partido para preparar la convocatoria y controlar los minutos en el campo.</p>
+            <button onclick="openNewMatchModal()" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl">Crear partido</button>
+          </div>
+        `;
+        container.innerHTML = html;
+        return;
+      }
+
+      // Selector horizontal de partidos
+      html += `<div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">`;
+      sortedMatches.forEach(m => {
+        const active = m.id === match?.id;
+        html += `
+          <button onclick="selectMatch('${m.id}')"
+            class="shrink-0 px-3.5 py-2 rounded-xl border text-left transition ${active ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white text-slate-700 border-slate-200'}">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold">vs ${escapeHtml(m.rival)}</span>
+              <span class="text-[11px] font-bold px-1.5 py-0.2 rounded ${active ? 'bg-emerald-500 text-slate-950' : 'bg-slate-100 text-slate-700'}">${m.ourScore}-${m.rivalScore}</span>
+            </div>
+            <div class="text-[10px] ${active ? 'text-slate-300' : 'text-slate-400'} mt-0.5">${formatDateES(m.date)} · ${escapeHtml(m.venue)}</div>
+          </button>
+        `;
+      });
+      html += `</div>`;
+
+      if (match) {
+        const onPitchCount = (match.calledUp || []).filter(pid => match.stats?.[pid]?.onPitch).length;
+
+        html += `
+          <!-- Marcador y Cronómetro en Vivo -->
+          <div class="bg-slate-900 text-white rounded-3xl p-4 shadow-md space-y-3.5">
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>${formatDateES(match.date)} · ${escapeHtml(match.venue)} (${escapeHtml(match.format || 'Fútbol 8')})</span>
+              <button onclick="deleteMatch('${match.id}')" class="text-slate-400 hover:text-rose-400">🗑️</button>
+            </div>
+
+            <!-- Marcador -->
+            <div class="grid grid-cols-3 items-center text-center gap-2">
+              <div>
+                <div class="text-xs font-bold text-emerald-400 truncate">${escapeHtml(state.teamName)}</div>
+                <div class="flex items-center justify-center gap-2 mt-1.5">
+                  <button onclick="changeScore('${match.id}', 'our', -1)" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-base active:scale-90">-</button>
+                  <span class="text-3xl font-extrabold w-8">${match.ourScore}</span>
+                  <button onclick="changeScore('${match.id}', 'our', 1)" class="w-8 h-8 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-base active:scale-90">+</button>
+                </div>
+              </div>
+
+              <div class="flex flex-col items-center justify-center">
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Marcador</span>
+                <span class="text-slate-600 font-black text-lg mt-1">VS</span>
+              </div>
+
+              <div>
+                <div class="text-xs font-bold text-slate-200 truncate">${escapeHtml(match.rival)}</div>
+                <div class="flex items-center justify-center gap-2 mt-1.5">
+                  <button onclick="changeScore('${match.id}', 'rival', -1)" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-base active:scale-90">-</button>
+                  <span class="text-3xl font-extrabold w-8">${match.rivalScore}</span>
+                  <button onclick="changeScore('${match.id}', 'rival', 1)" class="w-8 h-8 rounded-xl bg-slate-700 hover:bg-slate-600 font-bold text-base active:scale-90">+</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Barra Cronómetro de Partido -->
+            <div class="bg-slate-800/90 rounded-2xl p-2.5 flex items-center justify-between border border-slate-700/70">
+              <div class="flex items-center gap-2.5">
+                <div class="relative w-3 h-3 rounded-full ${ui.timerRunning ? 'bg-emerald-400 live-dot' : 'bg-slate-500'} ml-1"></div>
+                <div>
+                  <div id="live-clock-display" class="font-mono text-lg font-extrabold tracking-tight leading-none">${formatClock(ui.timerSeconds)}</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">En campo: <strong class="text-emerald-400">${onPitchCount}/8</strong> jugadoras</div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button onclick="toggleMatchTimer()"
+                  class="px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1 transition active:scale-95 ${ui.timerRunning ? 'bg-amber-500 text-slate-950' : 'bg-emerald-500 text-slate-950'}">
+                  ${ui.timerRunning ? '⏸ Pausar' : '▶ Iniciar'}
+                </button>
+                <button onclick="resetMatchTimer()" title="Reiniciar cronómetro"
+                  class="px-2.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-xs active:scale-95">
+                  ↺
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-pestañas del Partido -->
+          <div class="grid grid-cols-3 gap-1.5 bg-slate-200/70 p-1 rounded-2xl">
+            <button onclick="setMatchSubTab('campo')"
+              class="py-2 rounded-xl text-xs font-bold transition ${ui.matchSubTab === 'campo' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'}">
+              ⏱️ Campo & Goles
+            </button>
+            <button onclick="setMatchSubTab('convocatoria')"
+              class="py-2 rounded-xl text-xs font-bold transition ${ui.matchSubTab === 'convocatoria' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'}">
+              ✅ Convocados (${(match.calledUp || []).length})
+            </button>
+            <button onclick="setMatchSubTab('apuntes')"
+              class="py-2 rounded-xl text-xs font-bold transition ${ui.matchSubTab === 'apuntes' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'}">
+              📝 Apuntes
+            </button>
+          </div>
+        `;
+
+        // SUB-VISTA A: EN CAMPO, MINUTOS, GOLES Y ASISTENCIAS
+        if (ui.matchSubTab === 'campo') {
+          const calledPlayers = state.players
+            .filter(p => (match.calledUp || []).includes(p.id))
+            .sort((a, b) => {
+              const aPitch = match.stats?.[a.id]?.onPitch ? 0 : 1;
+              const bPitch = match.stats?.[b.id]?.onPitch ? 0 : 1;
+              if (aPitch !== bPitch) return aPitch - bPitch;
+              return Number(a.number) - Number(b.number);
+            });
+
+          if (calledPlayers.length === 0) {
+            html += `
+              <div class="bg-white rounded-2xl p-6 text-center border border-slate-200 space-y-2">
+                <p class="text-xs text-slate-500">No hay jugadoras convocadas para este partido.</p>
+                <button onclick="setMatchSubTab('convocatoria')" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-xl">Seleccionar convocatoria</button>
+              </div>
+            `;
+          } else {
+            html += `<div class="space-y-2">`;
+            calledPlayers.forEach(p => {
+              const st = match.stats?.[p.id] || { seconds: 0, goals: 0, assists: 0, onPitch: false };
+              const mins = Math.round((st.seconds || 0) / 60);
+
+              html += `
+                <div class="rounded-2xl p-3 border transition ${st.onPitch ? 'bg-emerald-50/70 border-emerald-400 shadow-xs' : 'bg-white border-slate-200'}">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-9 h-9 rounded-xl ${st.onPitch ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-white'} font-extrabold text-xs flex items-center justify-center shrink-0">
+                        ${escapeHtml(p.number)}
+                      </div>
+                      <div class="min-w-0">
+                        <div class="font-bold text-sm text-slate-900 truncate">${escapeHtml(p.name)}</div>
+                        <div class="text-[11px] font-semibold ${st.onPitch ? 'text-emerald-700' : 'text-slate-500'}">
+                          <span id="player-mins-${p.id}">${mins}</span> min jugados
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Botón En Campo / Banquillo -->
+                    <button onclick="togglePlayerOnPitch('${match.id}', '${p.id}')"
+                      class="px-3 py-2 rounded-xl text-xs font-extrabold transition active:scale-95 shrink-0 ${st.onPitch ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                      ${st.onPitch ? '🟢 En campo' : '⚪ Banquillo'}
+                    </button>
+                  </div>
+
+                  <!-- Controles rápidos de Goles, Asistencias y ajuste manual de minutos -->
+                  <div class="grid grid-cols-3 gap-1.5 mt-2.5 pt-2 border-t ${st.onPitch ? 'border-emerald-200/70' : 'border-slate-100'}">
+                    <!-- Goles -->
+                    <div class="flex items-center justify-between bg-white rounded-xl px-2 py-1 border border-slate-200/80">
+                      <span class="text-[11px] font-bold text-slate-600">⚽ ${st.goals || 0}</span>
+                      <div class="flex gap-1">
+                        <button onclick="adjustPlayerMatchStat('${match.id}', '${p.id}', 'goals', -1)" class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs">-</button>
+                        <button onclick="adjustPlayerMatchStat('${match.id}', '${p.id}', 'goals', 1)" class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 font-bold text-xs">+</button>
+                      </div>
+                    </div>
+
+                    <!-- Asistencias -->
+                    <div class="flex items-center justify-between bg-white rounded-xl px-2 py-1 border border-slate-200/80">
+                      <span class="text-[11px] font-bold text-slate-600">👟 ${st.assists || 0}</span>
+                      <div class="flex gap-1">
+                        <button onclick="adjustPlayerMatchStat('${match.id}', '${p.id}', 'assists', -1)" class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs">-</button>
+                        <button onclick="adjustPlayerMatchStat('${match.id}', '${p.id}', 'assists', 1)" class="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 font-bold text-xs">+</button>
+                      </div>
+                    </div>
+
+                    <!-- Minutos manuales (+/- 5m) -->
+                    <div class="flex items-center justify-between bg-white rounded-xl px-2 py-1 border border-slate-200/80">
+                      <span class="text-[10px] font-bold text-slate-500">Min</span>
+                      <div class="flex gap-1">
+                        <button onclick="adjustPlayerMinutes('${match.id}', '${p.id}', -5)" class="px-1.5 h-6 rounded-lg bg-slate-100 text-slate-600 font-bold text-[10px]">-5</button>
+                        <button onclick="adjustPlayerMinutes('${match.id}', '${p.id}', 5)" class="px-1.5 h-6 rounded-lg bg-amber-100 text-amber-800 font-bold text-[10px]">+5</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            });
+            html += `</div>`;
+          }
+        }
+
+        // SUB-VISTA B: CONVOCATORIA
+        if (ui.matchSubTab === 'convocatoria') {
+          const allPlayers = [...state.players].sort((a, b) => Number(a.number) - Number(b.number));
+          html += `
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">Selecciona las convocadas</span>
+                <button onclick="toggleAllCalledUp('${match.id}')" class="text-xs font-bold text-emerald-600">Todas / Ninguna</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                ${allPlayers.map(p => {
+                  const isCalled = (match.calledUp || []).includes(p.id);
+                  return `
+                    <button onclick="toggleCalledUp('${match.id}', '${p.id}')"
+                      class="flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition active:scale-95 ${isCalled ? 'bg-emerald-50 border-emerald-500 text-slate-900' : 'bg-slate-50 border-slate-200 text-slate-400'}">
+                      <span class="w-7 h-7 rounded-lg ${isCalled ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-500'} text-xs font-extrabold flex items-center justify-center shrink-0">
+                        ${escapeHtml(p.number)}
+                      </span>
+                      <span class="text-xs font-bold truncate">${escapeHtml(p.name)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        // SUB-VISTA C: APUNTES DEL PARTIDO
+        if (ui.matchSubTab === 'apuntes') {
+          html += `
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">Apuntes y Crónica del Partido</h3>
+                <p class="text-[11px] text-slate-500">Aspectos tácticos, puntos fuertes y cosas a mejorar en entrenos</p>
+              </div>
+              <textarea id="match-notes-area" rows="7" placeholder="Escribe aquí tus notas del partido..."
+                class="w-full p-3 rounded-xl border border-slate-300 text-sm text-slate-800 focus:outline-none focus:border-emerald-500">${escapeHtml(match.notes || '')}</textarea>
+              <button onclick="saveMatchNotes('${match.id}')"
+                class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">
+                Guardar apuntes del partido
+              </button>
+            </div>
+          `;
+        }
+      }
+
+      container.innerHTML = html;
+    }
+
+    function selectMatch(id) {
+      ui.selectedMatchId = id;
+      render();
+    }
+
+    function setMatchSubTab(sub) {
+      ui.matchSubTab = sub;
+      render();
+    }
+
+    function changeScore(matchId, side, delta) {
+      const m = state.matches.find(x => x.id === matchId);
+      if (!m) return;
+      if (side === 'our') {
+        m.ourScore = Math.max(0, (Number(m.ourScore) || 0) + delta);
+      } else {
+        m.rivalScore = Math.max(0, (Number(m.rivalScore) || 0) + delta);
+      }
+      saveState(false);
+      render();
+    }
+
+    function togglePlayerOnPitch(matchId, playerId) {
+      const m = state.matches.find(x => x.id === matchId);
+      if (!m) return;
+      if (!m.stats) m.stats = {};
+      if (!m.stats[playerId]) m.stats[playerId] = { seconds: 0, goals: 0, assists: 0, onPitch: false };
+      m.stats[playerId].onPitch = !m.stats[playerId].onPitch;
+      saveState(false);
+      render();
+    }
+
+    function adjustPlayerMatchStat(matchId, playerId, field, delta) {
+      const m = state.matches.find(x => x.id === matchId);
+      if (!m) return;
+      if (!m.stats) m.stats = {};
+      if (!m.stats[playerId]) m.stats[playerId] = { seconds: 0, goals: 0, assists: 0, onPitch: false };
+      m.stats[playerId][field] = Math.max(0, (Number(m.stats[playerId][field]) || 0) + delta);
+      saveState(false);
+      render();
+    }
+
+    function adjustPlayerMinutes(matchId, playerId, deltaMins) {
+      const m = state.matches.find(x => x.id === matchId);
+      if (!m) return;
+      if (!m.stats) m.stats = {};
+      if (!m.stats[playerId]) m.stats[playerId] = { seconds: 0, goals: 0, assists: 0, onPitch: false };
+      m.stats[playerId].seconds = Math.max(0, (Number(m.stats[playerId].seconds) || 0) + (deltaMins * 60));
+      saveState(false);
+      render();
+    }
+
+    function toggleCalledUp(matchId, playerId) {
+      const m = state.matches.find(x => x.id === matchId);
+      if (!m) return;
+      if (!m.calledUp) m.calledUp = [];
+      const idx = m.calledUp.indexOf(playerId);
+      if (idx === -1) {
+        m.calledUp.push(playerId);
+      } else {
+        m.calledUp.splice(idx, 1);
+        if (m.stats?.[playerId]) m.stats[playerId].onPitch = false;
+      }
+      saveState(false);
+      render();
+    }
+
+    function toggleAllCalledUp(matchId) {
+      const m = state.matches.find(x => x.id === matchId);
+      if (!m) return;
+      if ((m.calledUp || []).length === state.players.length) {
+        m.calledUp = [];
+      } else {
+        m.calledUp = state.players.map(p => p.id);
+      }
+      saveState(false);
+      render();
+    }
+
+    function saveMatchNotes(matchId) {
+      const m = state.matches.find(x => x.id === matchId);
+      if (!m) return;
+      m.notes = document.getElementById('match-notes-area').value;
+      saveState(true);
+    }
+
+    // Lógica del Cronómetro en Vivo
+    function toggleMatchTimer() {
+      if (ui.timerRunning) {
+        clearInterval(ui.timerInterval);
+        ui.timerRunning = false;
+        saveState(false);
+        render();
+      } else {
+        ui.timerRunning = true;
+        ui.timerInterval = setInterval(() => {
+          ui.timerSeconds++;
+          const m = state.matches.find(x => x.id === ui.selectedMatchId);
+          if (m && m.stats) {
+            Object.keys(m.stats).forEach(pid => {
+              if (m.stats[pid].onPitch) {
+                m.stats[pid].seconds = (Number(m.stats[pid].seconds) || 0) + 1;
+                const el = document.getElementById(`player-mins-${pid}`);
+                if (el) el.textContent = Math.round(m.stats[pid].seconds / 60);
+              }
+            });
+          }
+          const clockEl = document.getElementById('live-clock-display');
+          if (clockEl) clockEl.textContent = formatClock(ui.timerSeconds);
+
+          // Autoguardado cada 15 segundos
+          if (ui.timerSeconds % 15 === 0) {
+            saveState(false);
+          }
+        }, 1000);
+        render();
+      }
+    }
+
+    function resetMatchTimer() {
+      clearInterval(ui.timerInterval);
+      ui.timerRunning = false;
+      ui.timerSeconds = 0;
+      render();
+    }
+
+    function openNewMatchModal() {
+      const today = new Date().toISOString().split('T')[0];
+      const modalHtml = `
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-extrabold text-slate-900">Nuevo Partido</h3>
+          <button onclick="closeModal()" class="p-2 rounded-full bg-slate-100 text-slate-500">✕</button>
+        </div>
+        <form onsubmit="createMatchForm(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Equipo Rival</label>
+            <input type="text" id="m-rival" required placeholder="Ej. Atlético Valencia"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-emerald-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Fecha</label>
+              <input type="date" id="m-date" required value="${today}"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Condición</label>
+              <select id="m-venue" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:outline-none focus:border-emerald-500">
+                <option value="Local">Local</option>
+                <option value="Visitante">Visitante</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Formato del partido</label>
+            <select id="m-format" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:outline-none focus:border-emerald-500">
+              <option value="2 partes de 25 min">2 partes de 25 min (F8 estándar)</option>
+              <option value="4 cuartos de 12 min">4 cuartos de 12 min</option>
+              <option value="4 cuartos de 15 min">4 cuartos de 15 min</option>
+              <option value="Amistoso">Amistoso</option>
+            </select>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm shadow-sm">
+            Crear partido
+          </button>
+        </form>
+      `;
+      openModal(modalHtml);
+    }
+
+    function createMatchForm(e) {
+      e.preventDefault();
+      const rival = document.getElementById('m-rival').value.trim();
+      const date = document.getElementById('m-date').value;
+      const venue = document.getElementById('m-venue').value;
+      const format = document.getElementById('m-format').value;
+
+      if (!rival) return;
+
+      const stats = {};
+      const calledUp = state.players.map(p => {
+        stats[p.id] = { seconds: 0, goals: 0, assists: 0, onPitch: false };
+        return p.id;
+      });
+
+      const newId = 'm_' + Date.now();
+      state.matches.push({
+        id: newId,
+        rival,
+        date,
+        venue,
+        format,
+        ourScore: 0,
+        rivalScore: 0,
+        notes: '',
+        calledUp,
+        stats
+      });
+
+      ui.selectedMatchId = newId;
+      ui.matchSubTab = 'convocatoria';
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function deleteMatch(id) {
+      state.matches = state.matches.filter(m => m.id !== id);
+      ui.selectedMatchId = state.matches.length > 0 ? state.matches[state.matches.length - 1].id : null;
+      saveState();
+      render();
+      showToast('Partido eliminado');
+    }
+
+    /**
+     * ==========================================
+     * 4. PESTAÑA RESUMEN / ESTADÍSTICAS GLOBALES
+     * ==========================================
+     */
+    function renderResumen(container) {
+      let played = state.matches.length;
+      let won = 0, drawn = 0, lost = 0, gf = 0, gc = 0;
+
+      state.matches.forEach(m => {
+        const our = Number(m.ourScore || 0);
+        const riv = Number(m.rivalScore || 0);
+        gf += our;
+        gc += riv;
+        if (our > riv) won++;
+        else if (our === riv) drawn++;
+        else lost++;
+      });
+
+      const enriched = state.players.map(p => ({
+        ...p,
+        stats: getPlayerAggregatedStats(p.id)
+      }));
+
+      const maxMinutes = Math.max(1, ...enriched.map(x => x.stats.minutes));
+
+      // Ordenar tabla según criterio elegido
+      enriched.sort((a, b) => {
+        if (ui.sortBy === 'minutes') return b.stats.minutes - a.stats.minutes;
+        if (ui.sortBy === 'attendance') return b.stats.attendancePct - a.stats.attendancePct;
+        if (ui.sortBy === 'goals') return (b.stats.goals + b.stats.assists) - (a.stats.goals + a.stats.assists);
+        if (ui.sortBy === 'attitude') return (parseFloat(b.stats.avgAttitude) || 0) - (parseFloat(a.stats.avgAttitude) || 0);
+        return Number(a.number) - Number(b.number);
+      });
+
+      let html = `
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Resumen de Temporada</h2>
+          <p class="text-xs text-slate-500">Balance de resultados y reparto de minutos</p>
+        </div>
+
+        <!-- Tarjeta Balance de Equipo -->
+        <div class="bg-slate-900 text-white rounded-3xl p-4 shadow-md space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-400">Balance Global (${played} partidos)</span>
+            <span class="text-xs font-semibold text-slate-300">Goles: <strong class="text-white">${gf}</strong> GF · <strong class="text-white">${gc}</strong> GC</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-800 rounded-2xl p-2.5">
+              <div class="text-xl font-extrabold text-emerald-400">${won}</div>
+              <div class="text-[10px] font-bold text-slate-400 uppercase">Ganados</div>
+            </div>
+            <div class="bg-slate-800 rounded-2xl p-2.5">
+              <div class="text-xl font-extrabold text-amber-400">${drawn}</div>
+              <div class="text-[10px] font-bold text-slate-400 uppercase">Empatados</div>
+            </div>
+            <div class="bg-slate-800 rounded-2xl p-2.5">
+              <div class="text-xl font-extrabold text-rose-400">${lost}</div>
+              <div class="text-[10px] font-bold text-slate-400 uppercase">Perdidos</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filtros de ordenación -->
+        <div class="flex items-center justify-between gap-1.5">
+          <span class="text-xs font-bold text-slate-600">Ordenar por:</span>
+          <div class="flex gap-1">
+            ${[
+              { key: 'minutes', label: 'Minutos' },
+              { key: 'attendance', label: '% Asist.' },
+              { key: 'goals', label: 'G+A' },
+              { key: 'attitude', label: 'Actitud' }
+            ].map(item => `
+              <button onclick="setSummarySort('${item.key}')"
+                class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition ${ui.sortBy === item.key ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}">
+                ${item.label}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Tabla comparativa de reparto y rendimiento -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs divide-y divide-slate-100 overflow-hidden">
+      `;
+
+      if (enriched.length === 0) {
+        html += `<div class="p-6 text-center text-xs text-slate-500">Añade jugadoras en la pestaña Plantilla para ver sus estadísticas.</div>`;
+      } else {
+        enriched.forEach(p => {
+          const pctBar = Math.round((p.stats.minutes / maxMinutes) * 100);
+          html += `
+            <div class="p-3 space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-6 h-6 rounded-lg bg-slate-900 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">${escapeHtml(p.number)}</span>
+                  <span class="font-bold text-slate-900 truncate">${escapeHtml(p.name)}</span>
+                </div>
+                <div class="flex items-center gap-2.5 text-[11px] font-semibold shrink-0">
+                  <span class="text-slate-600" title="Asistencia">📋 ${p.stats.attendancePct}%</span>
+                  <span class="text-slate-700" title="Goles y Asistencias">⚽ ${p.stats.goals} · 👟 ${p.stats.assists}</span>
+                  <span class="text-amber-600" title="Actitud">★ ${p.stats.avgAttitude}</span>
+                </div>
+              </div>
+
+              <!-- Barra visual de minutos para detectar desequilibrios rápido -->
+              <div class="flex items-center gap-2">
+                <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full" style="width: ${pctBar}%"></div>
+                </div>
+                <span class="text-[11px] font-extrabold text-slate-700 w-12 text-right">${p.stats.minutes} min</span>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function setSummarySort(key) {
+      ui.sortBy = key;
+      render();
+    }
+
+    /**
+     * ==========================================
+     * MODAL DE COPIA DE SEGURIDAD Y AJUSTES
+     * ==========================================
+     */
+    function openBackupModal() {
+      const modalHtml = `
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-extrabold text-slate-900">Ajustes y Copia de Seguridad</h3>
+          <button onclick="closeModal()" class="p-2 rounded-full bg-slate-100 text-slate-500">✕</button>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nombre del Equipo</label>
+            <div class="flex gap-2">
+              <input type="text" id="settings-team-name" value="${escapeHtml(state.teamName)}"
+                class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:border-emerald-500" />
+              <button onclick="updateTeamName()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Guardar</button>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <h4 class="text-xs font-extrabold text-slate-800">Exportar / Importar Datos (JSON)</h4>
+            <p class="text-[11px] text-slate-500 leading-relaxed">Tus datos se guardan automáticamente en este navegador. Descarga una copia periódica para no perder nada si cambias de móvil.</p>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="exportJSON()" class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-xs">
+                ⬇️ Descargar copia
+              </button>
+              <label class="py-2.5 px-3 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold text-center cursor-pointer hover:bg-slate-50">
+                ⬆️ Restaurar copia
+                <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+            <button onclick="restoreSampleData()" class="text-xs font-bold text-slate-500 hover:text-slate-800">
+              Restaurar datos de ejemplo
+            </button>
+            <button onclick="clearAllData()" class="text-xs font-bold text-rose-600 hover:text-rose-700">
+              Vaciar todo
+            </button>
+          </div>
+        </div>
+      `;
+      openModal(modalHtml);
+    }
+
+    function updateTeamName() {
+      const val = document.getElementById('settings-team-name').value.trim();
+      if (val) {
+        state.teamName = val;
+        saveState();
+        render();
+      }
+    }
+
+    function exportJSON() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateTag = new Date().toISOString().split('T')[0];
+      a.href = url;
+      a.download = `equipo_f8_${dateTag}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Copia descargada');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.players)) {
+            state = {
+              teamName: parsed.teamName || 'Benjamín F8',
+              players: parsed.players || [],
+              trainings: parsed.trainings || [],
+              matches: parsed.matches || []
+            };
+            ui.selectedTrainingId = state.trainings.length ? state.trainings[state.trainings.length - 1].id : null;
+            ui.selectedMatchId = state.matches.length ? state.matches[state.matches.length - 1].id : null;
+            saveState();
+            closeModal();
+            render();
+            showToast('Copia restaurada con éxito');
+          } else {
+            showToast('Archivo JSON no válido');
+          }
+        } catch (err) {
+          showToast('Error leyendo el archivo');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function restoreSampleData() {
+      state = getSampleData();
+      ui.selectedTrainingId = state.trainings[state.trainings.length - 1].id;
+      ui.selectedMatchId = state.matches[state.matches.length - 1].id;
+      saveState();
+      closeModal();
+      render();
+      showToast('Datos de ejemplo cargados');
+    }
+
+    function clearAllData() {
+      state = {
+        teamName: state.teamName || 'Mi Equipo F8',
+        players: [],
+        trainings: [],
+        matches: []
+      };
+      ui.selectedTrainingId = null;
+      ui.selectedMatchId = null;
+      saveState();
+      closeModal();
+      render();
+      showToast('Todos los datos borrados');
+    }
+
+    /**
+     * UTILIDADES DE MODAL
+     */
+    function openModal(html) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const box = document.getElementById('modal-box');
+      box.innerHTML = html;
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    document.getElementById('modal-backdrop').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+
+    // Inicialización al cargar la página
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      document.getElementById('header-team-name').textContent = state.teamName || 'Benjamín F8';
+      updateNavUI();
+      render();
+    });
+  </script>
+</body>
+</html>
